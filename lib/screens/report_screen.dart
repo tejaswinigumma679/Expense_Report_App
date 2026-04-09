@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/expense.dart';
 
 class ReportScreen extends StatefulWidget {
+
   final List<Expense> expenses;
 
   const ReportScreen({super.key, required this.expenses});
@@ -11,6 +12,7 @@ class ReportScreen extends StatefulWidget {
 }
 
 class _ReportScreenState extends State<ReportScreen> {
+
   DateTime? fromDate;
   DateTime? toDate;
 
@@ -18,9 +20,11 @@ class _ReportScreenState extends State<ReportScreen> {
 
   List<Expense> filteredExpenses = [];
 
-  bool noDataFound = false;
+  bool noData = false;
 
+  /// SELECT FROM DATE
   Future pickFromDate() async {
+
     DateTime? date = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
@@ -35,7 +39,9 @@ class _ReportScreenState extends State<ReportScreen> {
     }
   }
 
+  /// SELECT TO DATE
   Future pickToDate() async {
+
     DateTime? date = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
@@ -50,7 +56,9 @@ class _ReportScreenState extends State<ReportScreen> {
     }
   }
 
-  void generateReport() {
+  /// FILTER REPORT
+  void filterReport() {
+
     List<Expense> result = widget.expenses;
 
     if (fromDate != null) {
@@ -69,22 +77,21 @@ class _ReportScreenState extends State<ReportScreen> {
 
     setState(() {
       filteredExpenses = result;
-      noDataFound = result.isEmpty;
+      noData = result.isEmpty;
     });
 
     if (result.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("No data found in these dates"),
-          duration: Duration(seconds: 2),
-        ),
+        const SnackBar(content: Text("No data found in these dates")),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
+
       appBar: AppBar(title: const Text("Report")),
 
       body: Padding(
@@ -96,6 +103,7 @@ class _ReportScreenState extends State<ReportScreen> {
             /// FROM DATE
             Row(
               children: [
+
                 Expanded(
                   child: Text(
                     fromDate == null
@@ -103,6 +111,7 @@ class _ReportScreenState extends State<ReportScreen> {
                         : fromDate.toString().split(" ")[0],
                   ),
                 ),
+
                 ElevatedButton(
                   onPressed: pickFromDate,
                   child: const Text("Select"),
@@ -115,6 +124,7 @@ class _ReportScreenState extends State<ReportScreen> {
             /// TO DATE
             Row(
               children: [
+
                 Expanded(
                   child: Text(
                     toDate == null
@@ -122,6 +132,7 @@ class _ReportScreenState extends State<ReportScreen> {
                         : toDate.toString().split(" ")[0],
                   ),
                 ),
+
                 ElevatedButton(
                   onPressed: pickToDate,
                   child: const Text("Select"),
@@ -135,12 +146,28 @@ class _ReportScreenState extends State<ReportScreen> {
             DropdownButton<String>(
               value: category,
               items: const [
-                DropdownMenuItem(value: "All", child: Text("All")),
-                DropdownMenuItem(value: "Food", child: Text("Food")),
-                DropdownMenuItem(value: "Travel", child: Text("Travel")),
-                DropdownMenuItem(value: "Petrol", child: Text("Petrol")),
-                DropdownMenuItem(value: "Shopping", child: Text("Shopping")),
+
+                DropdownMenuItem(
+                    value: "All",
+                    child: Text("All")),
+
+                DropdownMenuItem(
+                    value: "Food",
+                    child: Text("Food")),
+
+                DropdownMenuItem(
+                    value: "Travel",
+                    child: Text("Travel")),
+
+                DropdownMenuItem(
+                    value: "Petrol",
+                    child: Text("Petrol")),
+
+                DropdownMenuItem(
+                    value: "Shopping",
+                    child: Text("Shopping")),
               ],
+
               onChanged: (value) {
                 setState(() {
                   category = value!;
@@ -150,45 +177,46 @@ class _ReportScreenState extends State<ReportScreen> {
 
             const SizedBox(height: 20),
 
-            /// DOWNLOAD BUTTON
+            /// SHOW REPORT BUTTON
             ElevatedButton(
-              onPressed: generateReport,
-              child: const Text("Download / Generate Report"),
+              onPressed: filterReport,
+              child: const Text("Show Report"),
             ),
 
             const SizedBox(height: 20),
 
-            /// MESSAGE IF NO DATA
-            if (noDataFound)
+            /// NO DATA MESSAGE
+            if (noData)
               const Text(
                 "No data found in these dates",
                 style: TextStyle(
                   color: Colors.red,
-                  fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
               ),
 
             const SizedBox(height: 10),
 
-            /// REPORT LIST
+            /// EXPENSE LIST
             Expanded(
               child: ListView.builder(
                 itemCount: filteredExpenses.length,
                 itemBuilder: (context, index) {
+
                   final exp = filteredExpenses[index];
 
                   return Card(
                     child: ListTile(
                       title: Text(exp.title),
                       subtitle: Text(
-                          "${exp.category} | ${exp.date.toString().split(" ")[0]}"),
+                        "${exp.category} | ${exp.date.toString().split(" ")[0]}",
+                      ),
                       trailing: Text("₹${exp.amount}"),
                     ),
                   );
                 },
               ),
-            ),
+            )
           ],
         ),
       ),
